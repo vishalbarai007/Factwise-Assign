@@ -168,7 +168,7 @@ export function WardFloorGrid({
             <section
               key={wing.name}
               aria-label={`${wing.name} floor grid`}
-              className="rounded-md border border-slate-200 bg-white p-4"
+              className="rounded-md border border-slate-200 bg-white p-3 sm:p-4"
             >
               <div className="mb-3 flex items-center justify-between">
                 <div className="flex items-baseline gap-2">
@@ -182,7 +182,7 @@ export function WardFloorGrid({
                 </span>
               </div>
 
-              <div className="grid grid-cols-5 gap-2 sm:grid-cols-5 md:grid-cols-9 lg:grid-cols-13">
+              <div className="grid grid-cols-3 gap-2 min-[420px]:grid-cols-4 sm:grid-cols-5 md:grid-cols-8 lg:grid-cols-10 xl:grid-cols-13">
                 {wingRooms.map((room) => {
                   const style = getRoomStyle(room);
                   const visible = matchesFilter(room, statusFilter, searchQuery);

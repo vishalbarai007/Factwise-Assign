@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   Activity,
@@ -63,7 +62,6 @@ export function LandingPortal({
   existingSession,
   demoCredentials,
 }: LandingPortalProps) {
-  const router = useRouter();
   const [role, setRole] = useState<UserRole>("NURSE");
   const [name, setName] = useState("");
   const [staffId, setStaffId] = useState("");
@@ -104,8 +102,9 @@ export function LandingPortal({
         return;
       }
 
-      router.push("/dashboard");
-      router.refresh();
+      // Full document navigation guarantees the new HTTP-only session cookie
+      // and dashboard stylesheet load cleanly without RSC soft-nav cache races.
+      window.location.assign("/dashboard");
     } catch {
       setError("Network error while signing in. Please try again.");
       setSubmitting(false);
@@ -119,24 +118,24 @@ export function LandingPortal({
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
       {/* Top Clinical Navigation Bar */}
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded border border-slate-900 bg-slate-900 text-xs font-bold tracking-tight text-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 px-4 py-3 sm:px-6 sm:py-3.5">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-slate-900 bg-slate-900 text-xs font-bold tracking-tight text-white">
               QW
             </div>
-            <div>
-              <p className="text-sm font-semibold tracking-tight text-slate-900">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold tracking-tight text-slate-900">
                 Quarantine Ward OS
               </p>
-              <p className="text-[11px] tabular-nums text-slate-500">
+              <p className="truncate text-[11px] tabular-nums text-slate-500">
                 74-Bed Isolation Center &middot; {simDateLabel} (Day{" "}
                 {currentSimDay})
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="hidden rounded border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 sm:inline-flex">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <span className="hidden rounded border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 md:inline-flex">
               {storageMode === "neon-postgres"
                 ? "Connected: Neon PostgreSQL"
                 : "Local Sandbox"}
@@ -144,10 +143,10 @@ export function LandingPortal({
             {existingSession && (
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-1.5 rounded border border-slate-900 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+                className="inline-flex max-w-[220px] items-center gap-1.5 rounded border border-slate-900 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 sm:max-w-none"
               >
-                Continue as {existingSession.name}
-                <ArrowRight className="h-3.5 w-3.5" />
+                <span className="truncate">Continue as {existingSession.name}</span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
               </Link>
             )}
           </div>
@@ -155,9 +154,9 @@ export function LandingPortal({
       </header>
 
       {/* Main Split Workspace */}
-      <main className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:items-start">
+      <main className="mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-10 lg:grid-cols-12 lg:items-start">
         {/* Left Column: Clinical Overview + Live Ward Snapshot + Demo Credentials */}
-        <div className="space-y-6 lg:col-span-7">
+        <div className="order-2 space-y-5 sm:space-y-6 lg:order-1 lg:col-span-7">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-700">
               <Lock className="h-3 w-3 text-slate-500" />
@@ -311,10 +310,10 @@ export function LandingPortal({
           </section>
         </div>
 
-        {/* Right Column: Role-Based Sign-In Form */}
+        {/* Right Column: Role-Based Sign-In Form (Shown first on mobile for immediate login) */}
         <section
           aria-labelledby="signin-heading"
-          className="rounded-md border border-slate-200 bg-white p-6 lg:col-span-5"
+          className="order-1 rounded-md border border-slate-200 bg-white p-4 sm:p-6 lg:order-2 lg:col-span-5"
         >
           <div className="border-b border-slate-100 pb-4">
             <div className="flex items-center gap-2">
@@ -347,7 +346,7 @@ export function LandingPortal({
               <legend className="block text-xs font-medium text-slate-700">
                 Clinical Role
               </legend>
-              <div className="mt-1.5 grid grid-cols-3 gap-2">
+              <div className="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
                 {ROLE_OPTIONS.map((opt) => {
                   const Icon = opt.icon;
                   const active = role === opt.role;
@@ -360,27 +359,29 @@ export function LandingPortal({
                         setError(null);
                       }}
                       aria-pressed={active}
-                      className={`flex flex-col items-start rounded border p-2.5 text-left transition-colors ${
+                      className={`flex items-center gap-2.5 rounded border p-2.5 text-left transition-colors sm:flex-col sm:items-start sm:gap-0 ${
                         active
                           ? "border-slate-900 bg-slate-900 text-white"
                           : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"
                       }`}
                     >
                       <Icon
-                        className={`h-4 w-4 ${
+                        className={`h-4 w-4 shrink-0 ${
                           active ? "text-white" : "text-slate-500"
                         }`}
                       />
-                      <span className="mt-1.5 text-xs font-semibold">
-                        {opt.label}
-                      </span>
-                      <span
-                        className={`mt-0.5 text-[10px] ${
-                          active ? "text-slate-300" : "text-slate-500"
-                        }`}
-                      >
-                        {opt.shortDesc}
-                      </span>
+                      <div className="sm:mt-1.5">
+                        <span className="block text-xs font-semibold">
+                          {opt.label}
+                        </span>
+                        <span
+                          className={`block text-[10px] sm:mt-0.5 ${
+                            active ? "text-slate-300" : "text-slate-500"
+                          }`}
+                        >
+                          {opt.shortDesc}
+                        </span>
+                      </div>
                     </button>
                   );
                 })}

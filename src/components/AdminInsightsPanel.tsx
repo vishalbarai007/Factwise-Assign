@@ -78,7 +78,7 @@ export function AdminInsightsPanel({
         <div className="max-h-72 overflow-auto divide-y divide-slate-100">
           {auditLogs.map((log) => (
             <div key={log.id} className="px-4 py-2 text-xs">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                 <div className="flex items-center gap-1.5">
                   <span
                     className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${

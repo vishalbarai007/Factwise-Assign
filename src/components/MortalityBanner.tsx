@@ -69,7 +69,7 @@ export function MortalityBanner({
       {showBenchmarkCard && (
         <section
           aria-label="Treatment quality benchmarks"
-          className="rounded-md border border-slate-200 bg-white p-4"
+          className="rounded-md border border-slate-200 bg-white p-3.5 sm:p-4"
         >
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>

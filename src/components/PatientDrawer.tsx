@@ -184,7 +184,7 @@ export function PatientDrawer({
       {room && (
         <div className="flex h-full flex-col border-l border-slate-200 bg-white">
           {/* Header */}
-          <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
+          <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-4 py-3.5 sm:px-5 sm:py-4">
             <div>
               <div className="flex items-center gap-2">
                 <span className="rounded border border-slate-300 bg-slate-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-slate-800">
@@ -226,7 +226,7 @@ export function PatientDrawer({
           </div>
 
           {/* Scrollable Clinical Body */}
-          <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
+          <div className="flex-1 space-y-4 overflow-y-auto px-4 py-3.5 sm:space-y-5 sm:px-5 sm:py-4">
             {!patient ? (
               <div className="rounded-md border border-dashed border-slate-300 bg-slate-50 p-6 text-center">
                 <p className="text-sm font-medium text-slate-800">
@@ -302,7 +302,7 @@ export function PatientDrawer({
                         return (
                           <div
                             key={dayNum}
-                            className={`rounded border px-2.5 py-2 text-center ${
+                            className={`rounded border px-1.5 py-2 text-center sm:px-2.5 ${
                               !reading
                                 ? "border-amber-200 bg-white"
                                 : febrile
@@ -311,7 +311,10 @@ export function PatientDrawer({
                             }`}
                           >
                             <div className="text-[10px] font-medium uppercase text-slate-500 tabular-nums">
-                              {formatShortSimDate(dayNum)} {isToday ? "(Today)" : ""}
+                              {formatShortSimDate(dayNum)}
+                              {isToday && (
+                                <span className="ml-1 text-slate-800">· Now</span>
+                              )}
                             </div>
                             <div
                               className={`mt-0.5 text-sm font-semibold tabular-nums ${
@@ -420,10 +423,11 @@ export function PatientDrawer({
                             >
                               Today&apos;s Temperature (°F) — {formatShortSimDate(currentSimDay)}
                             </label>
-                            <div className="mt-1.5 flex gap-2">
+                            <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
                               <input
                                 id="drawer-temp-input"
                                 type="number"
+                                inputMode="decimal"
                                 step="0.1"
                                 min="93.0"
                                 max="108.0"
@@ -437,7 +441,7 @@ export function PatientDrawer({
                               <button
                                 type="submit"
                                 disabled={isBusy || !tempInput.trim()}
-                                className="inline-flex shrink-0 items-center gap-1.5 rounded border border-slate-900 bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded border border-slate-900 bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 sm:py-2"
                               >
                                 <Thermometer className="h-3.5 w-3.5" />
                                 Log Temp

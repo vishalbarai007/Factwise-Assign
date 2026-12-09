@@ -166,11 +166,142 @@ export function WardWorklistTable({
         )}
       </div>
 
+      {/* Mobile Card List (< 768px — zero horizontal scroll, touch-friendly controls) */}
+      <div className="divide-y divide-slate-200 md:hidden">
+        {rows.length === 0 ? (
+          <div className="px-4 py-10 text-center text-xs text-slate-500">
+            No rooms match the current filter.
+          </div>
+        ) : (
+          rows.map((room) => {
+            const p = room.patient;
+            return (
+              <div key={room.roomNumber} className="space-y-2.5 p-3.5 text-xs">
+                <div className="flex items-start justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onSelectRoom(room)}
+                    className="min-w-0 text-left"
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-semibold tabular-nums text-slate-900">
+                        Rm {String(room.roomNumber).padStart(2, "0")}
+                      </span>
+                      <span className="text-[11px] text-slate-400">
+                        {room.wing}
+                      </span>
+                    </div>
+                    {p ? (
+                      <>
+                        <div className="mt-0.5 font-medium text-slate-900">
+                          {p.fullName}
+                        </div>
+                        <div className="text-[11px] tabular-nums text-slate-500">
+                          {p.mrn} &middot; {p.age}
+                          {p.sex} &middot; Day {p.daysInFacility}
+                        </div>
+                      </>
+                    ) : (
+                      <div className="mt-0.5 text-slate-400">Vacant Bed</div>
+                    )}
+                  </button>
+                  <div className="shrink-0">
+                    <StatusBadge room={room} />
+                  </div>
+                </div>
+
+                {p && (
+                  <div className="grid grid-cols-3 gap-2 rounded border border-slate-100 bg-slate-50/80 p-2">
+                    <div>
+                      <div className="text-[10px] uppercase text-slate-400">
+                        Temp
+                      </div>
+                      <div className="mt-0.5 tabular-nums font-semibold">
+                        {p.todayTemp ? (
+                          <span
+                            className={
+                              isFeverTemp(p.todayTemp.tempF)
+                                ? "text-red-600"
+                                : "text-slate-900"
+                            }
+                          >
+                            {p.todayTemp.tempF.toFixed(1)}°F
+                          </span>
+                        ) : (
+                          <span className="text-amber-700">Pending</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="text-[10px] uppercase text-slate-400">
+                        Streak
+                      </div>
+                      <div
+                        className={`mt-0.5 tabular-nums font-semibold ${
+                          p.eligibleForDischarge
+                            ? "text-emerald-700"
+                            : "text-slate-700"
+                        }`}
+                      >
+                        {Math.min(p.consecutiveFeverFreeDays, 3)}/3
+                        {p.eligibleForDischarge ? " OK" : " d"}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="text-[10px] uppercase text-slate-400">
+                        Doctor
+                      </div>
+                      <div className="mt-0.5 font-medium">
+                        {p.todayVisit ? (
+                          <span className="text-slate-800">Visited</span>
+                        ) : p.todayTemp ? (
+                          <span className="text-blue-700">Ready</span>
+                        ) : (
+                          <span className="text-amber-700">Wait</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-end">
+                  {renderRoleAction({
+                    room,
+                    activeRole,
+                    quickTempValue: p ? quickTemps[p.id] ?? "" : "",
+                    isSaving: p ? savingPatientId === p.id : false,
+                    isBusy,
+                    fullWidth: true,
+                    onQuickTempChange: (val) => {
+                      if (!p) return;
+                      setQuickTemps((prev) => ({ ...prev, [p.id]: val }));
+                    },
+                    onQuickTempSubmit: (e) => {
+                      if (!p) return;
+                      void handleQuickTempSubmit(e, p.id);
+                    },
+                    onSelectRoom: () => onSelectRoom(room),
+                    onQuickDischarge: () => {
+                      if (!p) return;
+                      void onQuickDischarge(p.id);
+                    },
+                    onOpenAdmitModal: () => onOpenAdmitModal(room.roomNumber),
+                  })}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Tablet & Desktop Dense Semantic Table (>= 768px) */}
       <div
         tabIndex={0}
         role="region"
         aria-label="Ward patient worklist"
-        className="clinical-table-wrapper"
+        className="clinical-table-wrapper hidden md:block"
       >
         <table className="w-full text-left text-xs">
           <thead>
@@ -424,13 +555,14 @@ function renderRoleAction(opts: {
   quickTempValue: string;
   isSaving: boolean;
   isBusy: boolean;
+  fullWidth?: boolean;
   onQuickTempChange: (v: string) => void;
   onQuickTempSubmit: (e: React.FormEvent) => void;
   onSelectRoom: () => void;
   onQuickDischarge: () => void;
   onOpenAdmitModal: () => void;
 }) {
-  const { room, activeRole, isBusy } = opts;
+  const { room, activeRole, isBusy, fullWidth } = opts;
   const p = room.patient;
 
   if (!p) {
@@ -439,7 +571,9 @@ function renderRoleAction(opts: {
         <button
           type="button"
           onClick={opts.onOpenAdmitModal}
-          className="inline-flex items-center gap-1 rounded border border-slate-900 bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-slate-800"
+          className={`inline-flex items-center justify-center gap-1 rounded border border-slate-900 bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-slate-800 sm:py-1 ${
+            fullWidth ? "w-full" : ""
+          }`}
         >
           <UserPlus className="h-3 w-3" />
           Admit Here
@@ -455,7 +589,9 @@ function renderRoleAction(opts: {
         <button
           type="button"
           disabled
-          className="inline-flex cursor-not-allowed items-center gap-1 rounded border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium tabular-nums text-slate-500"
+          className={`inline-flex cursor-not-allowed items-center justify-center gap-1 rounded border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-medium tabular-nums text-slate-500 sm:py-1 ${
+            fullWidth ? "w-full" : ""
+          }`}
         >
           <CheckCircle2 className="h-3 w-3 text-emerald-600" />
           Logged at {formatClockTime(p.todayTemp.recordedAt)}
@@ -466,26 +602,33 @@ function renderRoleAction(opts: {
     return (
       <form
         onSubmit={opts.onQuickTempSubmit}
-        className="inline-flex items-center justify-end gap-1.5"
+        className={`inline-flex items-center justify-end gap-1.5 ${
+          fullWidth ? "w-full" : ""
+        }`}
       >
         <input
           type="number"
+          inputMode="decimal"
           step="0.1"
           min="93.0"
           max="108.0"
-          placeholder="98.4"
+          placeholder="98.4°F"
           aria-label={`Log temperature in Fahrenheit for Room ${room.roomNumber}`}
           value={opts.quickTempValue}
           onChange={(e) => opts.onQuickTempChange(e.target.value)}
-          className="w-18 rounded border border-slate-300 bg-white px-2 py-1 text-right text-xs tabular-nums text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
+          className={`${
+            fullWidth ? "flex-1 py-1.5" : "w-18 py-1"
+          } rounded border border-slate-300 bg-white px-2 text-right text-xs tabular-nums text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none`}
         />
         <button
           type="submit"
           disabled={opts.isSaving || isBusy || !opts.quickTempValue}
-          className="inline-flex items-center gap-1 rounded border border-slate-900 bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+          className={`inline-flex shrink-0 items-center justify-center gap-1 rounded border border-slate-900 bg-slate-900 px-3 text-[11px] font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 ${
+            fullWidth ? "py-1.5" : "py-1"
+          }`}
         >
           <Thermometer className="h-3 w-3" />
-          {opts.isSaving ? "Saving" : "Log"}
+          {opts.isSaving ? "Saving" : "Log Temp"}
         </button>
       </form>
     );
@@ -496,7 +639,9 @@ function renderRoleAction(opts: {
       <button
         type="button"
         onClick={opts.onSelectRoom}
-        className={`inline-flex items-center gap-1 rounded border px-2.5 py-1 text-[11px] font-medium ${
+        className={`inline-flex items-center justify-center gap-1 rounded border px-2.5 text-[11px] font-medium ${
+          fullWidth ? "w-full py-1.5" : "py-1"
+        } ${
           p.status === "DISCHARGE_APPROVED"
             ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
             : p.todayTemp && !p.todayVisit
@@ -525,7 +670,9 @@ function renderRoleAction(opts: {
         type="button"
         disabled={isBusy}
         onClick={opts.onQuickDischarge}
-        className="inline-flex items-center gap-1 rounded border border-emerald-700 bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+        className={`inline-flex items-center justify-center gap-1 rounded border border-emerald-700 bg-emerald-600 px-2.5 text-[11px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 ${
+          fullWidth ? "w-full py-1.5" : "py-1"
+        }`}
       >
         <CheckCircle2 className="h-3 w-3" />
         Complete Discharge
@@ -537,7 +684,9 @@ function renderRoleAction(opts: {
     <button
       type="button"
       onClick={opts.onSelectRoom}
-      className="inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
+      className={`inline-flex items-center justify-center gap-1 rounded border border-slate-200 bg-white px-2.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50 ${
+        fullWidth ? "w-full py-1.5" : "py-1"
+      }`}
     >
       Inspect
     </button>

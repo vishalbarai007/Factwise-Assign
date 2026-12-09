@@ -90,8 +90,8 @@ export function AdmitPatientModal({
       onClose={onClose}
       {...({ closedby: "any" } as Record<string, string>)}
     >
-      <div className="rounded-md border border-slate-200 bg-white">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+      <div className="max-h-[90dvh] overflow-y-auto rounded-md border border-slate-200 bg-white">
+        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5 sm:px-5">
           <h1
             id="admit-modal-title"
             className="text-sm font-semibold text-slate-900"
@@ -108,7 +108,7 @@ export function AdmitPatientModal({
           </button>
         </div>
 
-        <form onSubmit={handleFormSubmit} className="space-y-4 px-5 py-4">
+        <form onSubmit={handleFormSubmit} className="space-y-4 px-4 py-4 sm:px-5">
           {error && (
             <div
               role="alert"
@@ -148,6 +148,7 @@ export function AdmitPatientModal({
               <input
                 id="admit-age"
                 type="number"
+                inputMode="numeric"
                 min="1"
                 max="115"
                 required
