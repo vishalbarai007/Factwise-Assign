@@ -1,16 +1,54 @@
 @import "tailwindcss";
 
+/*
+ * Clinical Medical Theme
+ * ----------------------
+ * Replaces pure white and cool-gray slate with a soft, teal-tinted clinical
+ * palette (the hue family used by hospital & healthcare software). Overriding
+ * the Tailwind tokens re-themes every component consistently.
+ */
+@theme {
+  /* Surfaces: no pure white — soft clinical off-white with a hint of aqua */
+  --color-white: #f6fafb;
+  --color-canvas: #e7f0f2;
+  --color-surface-muted: #eef5f7;
+
+  /* Teal-tinted clinical slate scale (text, borders, neutral UI) */
+  --color-slate-50: #eff6f8;
+  --color-slate-100: #e2eef1;
+  --color-slate-200: #cfe0e5;
+  --color-slate-300: #b2cbd2;
+  --color-slate-400: #89a8b1;
+  --color-slate-500: #61838d;
+  --color-slate-600: #476770;
+  --color-slate-700: #33515a;
+  --color-slate-800: #1f3d47;
+  --color-slate-900: #0e3442;
+
+  /* Brand accent: medical teal */
+  --color-brand-50: #e6f6f6;
+  --color-brand-100: #c7ebeb;
+  --color-brand-500: #14a3a3;
+  --color-brand-600: #0e8a8c;
+  --color-brand-700: #0b7073;
+}
+
 @layer base {
   html {
     font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: var(--color-canvas);
+    color: var(--color-slate-900);
     -webkit-font-smoothing: antialiased;
   }
 
   body {
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: var(--color-canvas);
+    color: var(--color-slate-900);
+  }
+
+  ::selection {
+    background-color: var(--color-brand-100);
+    color: var(--color-slate-900);
   }
 }
 
@@ -20,7 +58,7 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background: rgba(15, 23, 42, 0.36);
+  background: rgba(14, 52, 66, 0.4);
   overflow: hidden;
   overscroll-behavior: contain;
 }

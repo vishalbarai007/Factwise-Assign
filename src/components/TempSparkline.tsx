@@ -90,7 +90,7 @@ export function TempSparkline({ logs, height = 96 }: TempSparklineProps) {
                 cy={y}
                 r={4}
                 fill={febrile ? "#DC2626" : "#059669"}
-                stroke="#FFFFFF"
+                stroke="#F6FAFB"
                 strokeWidth="1.5"
               />
               <text

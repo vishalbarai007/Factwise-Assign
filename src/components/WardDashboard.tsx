@@ -306,14 +306,14 @@ export function WardDashboard({ initialData, session }: WardDashboardProps) {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
+    <div className="min-h-screen bg-canvas text-slate-900">
       {/* Top Clinical Navigation Bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
+      <header className="sticky top-0 z-30 border-t-[3px] border-b border-t-brand-600 border-b-slate-200 bg-white">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-2.5 px-3 py-2.5 sm:px-6 sm:py-3 lg:flex-row lg:items-center lg:justify-between">
           {/* Brand, Simulated Day & Evaluator Simulation Controls */}
           <div className="flex flex-wrap items-center justify-between gap-2.5 lg:justify-start lg:gap-4">
             <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-slate-900 bg-slate-900 text-xs font-bold tracking-tight text-white">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-brand-700 bg-brand-600 text-xs font-bold tracking-tight text-white">
                 QW
               </div>
               <div className="min-w-0">
@@ -341,7 +341,7 @@ export function WardDashboard({ initialData, session }: WardDashboardProps) {
                 type="button"
                 disabled={isBusy}
                 onClick={handleAdvanceDay}
-                className="inline-flex items-center gap-1.5 rounded border border-slate-900 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded border border-brand-700 bg-brand-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-brand-700 disabled:opacity-50"
                 title="Advance the ward clock by 1 day to test 3-day fever-free streaks"
               >
                 <CalendarPlus className="h-3.5 w-3.5 shrink-0" />

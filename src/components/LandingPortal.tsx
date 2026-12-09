@@ -115,12 +115,12 @@ export function LandingPortal({
     ROLE_OPTIONS.find((r) => r.role === role)?.label ?? "Staff";
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
+    <div className="min-h-screen bg-canvas text-slate-900">
       {/* Top Clinical Navigation Bar */}
-      <header className="border-b border-slate-200 bg-white">
+      <header className="border-t-[3px] border-b border-t-brand-600 border-b-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 px-4 py-3 sm:px-6 sm:py-3.5">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-slate-900 bg-slate-900 text-xs font-bold tracking-tight text-white">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-brand-700 bg-brand-600 text-xs font-bold tracking-tight text-white">
               QW
             </div>
             <div className="min-w-0">
@@ -158,8 +158,8 @@ export function LandingPortal({
         {/* Left Column: Clinical Overview + Live Ward Snapshot + Demo Credentials */}
         <div className="order-2 space-y-5 sm:space-y-6 lg:order-1 lg:col-span-7">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-700">
-              <Lock className="h-3 w-3 text-slate-500" />
+            <span className="inline-flex items-center gap-1.5 rounded border border-brand-100 bg-brand-50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-brand-700">
+              <Lock className="h-3 w-3 text-brand-600" />
               Role-Based Clinical Operations Portal
             </span>
             <h1 className="mt-3 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
@@ -315,9 +315,9 @@ export function LandingPortal({
           aria-labelledby="signin-heading"
           className="order-1 rounded-md border border-slate-200 bg-white p-4 sm:p-6 lg:order-2 lg:col-span-5"
         >
-          <div className="border-b border-slate-100 pb-4">
+          <div className="-mx-4 -mt-4 mb-1 rounded-t-md border-b border-slate-200 bg-surface-muted px-4 pb-4 pt-4 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-5">
             <div className="flex items-center gap-2">
-              <UserCheck className="h-4 w-4 text-slate-700" />
+              <UserCheck className="h-4 w-4 text-brand-600" />
               <h2
                 id="signin-heading"
                 className="text-base font-semibold text-slate-900"
@@ -468,7 +468,7 @@ export function LandingPortal({
             <button
               type="submit"
               disabled={submitting}
-              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded border border-slate-900 bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded border border-brand-700 bg-brand-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting
                 ? "Verifying Credentials..."
